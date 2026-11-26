@@ -89,8 +89,8 @@ QQ 邮箱网页版自动登录，自动点击「允许」和头像。
 
 | 版本 | 大小 | 包含功能 | 建议 |
 |---|---|---|---|
-| `youtube-comment-translator.user.js` | 7.4 MB | 全部（评论翻译 + 输入框翻译 + 直播聊天翻译 + 按钮 UI） | 电脑用 |
-| `youtube-comment-translator-mobile.user.js` | 6.3 MB | 去掉「输入框翻译」，其余全保留 | 手机，网络好 |
+| `youtube-comment-translator.user.js` | 7.4 MB | 全部（评论翻译 + 输入框翻译 + 评论框翻译按钮 + 直播聊天翻译） | 电脑用 |
+| `youtube-comment-translator-mobile.user.js` | 4.3 MB | 评论翻译 + 直播聊天翻译（去掉两个「写评论」模块） | 手机，需要直播聊天翻译 |
 | `youtube-comment-translator-lite.user.js` | 1.2 MB | 只有「评论区翻译」 | **手机首选**，装得最快 |
 
 手机上安装要点：
