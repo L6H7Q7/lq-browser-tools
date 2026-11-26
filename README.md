@@ -85,16 +85,28 @@ QQ 邮箱网页版自动登录，自动点击「允许」和头像。
 把 ① 那个 YouTube 评论翻译扩展（去重修复版）整个搬进了油猴脚本，主要给**手机**用：
 安卓版 Edge 虽然有官方扩展目录（里面有 Tampermonkey），但不支持「加载解压缩的扩展」，装不了 ①。
 
-用法：
+三个版本按需选一个（**同时只能装一个**，装多了会重复翻译）：
 
-1. 安卓 Edge 里装好 Tampermonkey
-2. 打开扩展管理页 → 篡改猴 → 把「允许用户脚本」开关打开（**不开脚本不会运行**）
-3. 点上方表格里的「📥 安装」链接，篡改猴会拦截并弹出安装页
+| 版本 | 大小 | 包含功能 | 建议 |
+|---|---|---|---|
+| `youtube-comment-translator.user.js` | 7.4 MB | 全部（评论翻译 + 输入框翻译 + 直播聊天翻译 + 按钮 UI） | 电脑用 |
+| `youtube-comment-translator-mobile.user.js` | 6.3 MB | 去掉「输入框翻译」，其余全保留 | 手机，网络好 |
+| `youtube-comment-translator-lite.user.js` | 1.2 MB | 只有「评论区翻译」 | **手机首选**，装得最快 |
+
+手机上安装要点：
+
+1. **先开开发者模式**：`edge://extensions` → 打开「开发者模式」开关（安卓版 Edge 必须开，桌面版是「允许用户脚本」开关）
+2. 装好 Tampermonkey 后，点上方表格里的「📥 安装」链接
+3. 7 MB 的版本手机上可能卡在安装中转页，建议先用 1.2 MB 的 `lite` 版
 4. 打开 `youtube.com` 的**桌面版网页**（不是 `m.youtube.com`），滚到评论区，译文会出现在每条评论下方
+
+直链（想装某个版本直接把对应文件名换掉）：
+
+- `https://raw.githubusercontent.com/L6H7Q7/lq-browser-tools/main/tampermonkey/youtube-comment-translator-lite.user.js`
+- `https://raw.githubusercontent.com/L6H7Q7/lq-browser-tools/main/tampermonkey/youtube-comment-translator-mobile.user.js`
 
 注意事项：
 
-- 脚本约 7.4 MB，首次加载手机上可能卡几秒，之后有缓存
 - 翻译走 Google / 微软 / Yandex 接口，手机需要能访问这些服务
 - 只适配桌面版页面结构，移动版 `m.youtube.com` 的评论区 DOM 不一样，不保证可用
 
