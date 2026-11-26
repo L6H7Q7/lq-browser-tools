@@ -22,6 +22,7 @@
 | 📥 [安卓网页强制横屏](https://raw.githubusercontent.com/L6H7Q7/lq-browser-tools/main/tampermonkey/android-force-landscape.user.js) | 让安卓手机上不支持横屏的网页强制横屏全屏播放 |
 | 📥 [llama-ui 对话多选删除](https://raw.githubusercontent.com/L6H7Q7/lq-browser-tools/main/tampermonkey/llama-ui-multi-delete.user.js) | 给本地 llama.cpp 网页（127.0.0.1:8080）的对话列表加多选批量删除 |
 | 📥 [llama-ui 思考开关](https://raw.githubusercontent.com/L6H7Q7/lq-browser-tools/main/tampermonkey/llama-ui-thinking-toggle.user.js) | 在 llama.cpp 网页的模型选择器旁加「思考：开 / 关」开关，一键切换推理思考模式 |
+| 📥 [YouTube 评论翻译（油猴移植版）](https://raw.githubusercontent.com/L6H7Q7/lq-browser-tools/main/tampermonkey/youtube-comment-translator.user.js) | 把 ① 的功能搬进油猴，**手机上也能用** |
 
 ---
 
@@ -79,6 +80,24 @@ QQ 邮箱网页版自动登录，自动点击「允许」和头像。
 **llama-ui-thinking-toggle.user.js**
 给本地 llama.cpp 网页（`127.0.0.1:8080` / `localhost:8080`）的模型选择器左侧加一个「思考：开 / 关」开关，点一下切换，状态存在 localStorage 里，刷新不丢。原理是拦截页面发往 `/v1/chat/completions` 的请求：关闭思考时注入 `reasoning_effort: none` 与 `enable_thinking: false`，开启时移除这些参数。默认关闭——实测 Gemma 4 12B 这类模型开启思考后，回复慢 5~10 倍、token 消耗翻倍，而对视觉判断的准确率没有提升。
 
+**youtube-comment-translator.user.js**
+
+把 ① 那个 YouTube 评论翻译扩展（去重修复版）整个搬进了油猴脚本，主要给**手机**用：
+安卓版 Edge 虽然有官方扩展目录（里面有 Tampermonkey），但不支持「加载解压缩的扩展」，装不了 ①。
+
+用法：
+
+1. 安卓 Edge 里装好 Tampermonkey
+2. 打开扩展管理页 → 篡改猴 → 把「允许用户脚本」开关打开（**不开脚本不会运行**）
+3. 点上方表格里的「📥 安装」链接，篡改猴会拦截并弹出安装页
+4. 打开 `youtube.com` 的**桌面版网页**（不是 `m.youtube.com`），滚到评论区，译文会出现在每条评论下方
+
+注意事项：
+
+- 脚本约 7.4 MB，首次加载手机上可能卡几秒，之后有缓存
+- 翻译走 Google / 微软 / Yandex 接口，手机需要能访问这些服务
+- 只适配桌面版页面结构，移动版 `m.youtube.com` 的评论区 DOM 不一样，不保证可用
+
 ---
 
 ## 更新记录
@@ -86,3 +105,4 @@ QQ 邮箱网页版自动登录，自动点击「允许」和头像。
 - 2026-11-14：创建本仓库，合并原 `youtube-comment-translate-fixed` 与 `Ai.Codex-Tampermonkey` 两个仓库
 - 2026-11-17：新增 llama-ui 对话多选删除脚本
 - 2026-11-17：新增 llama-ui 思考开关脚本
+- 2026-11-26：新增 YouTube 评论翻译的油猴移植版（手机可用）
