@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name       Android手机全屏视频横屏播放（带功能开关 完整版）
-// @description  gongneng=0仅横屏 | gongneng=1全开：横屏+手势滑动+长按倍速+点击出声
-// @version      2
+// @description  gongneng=0仅横屏 | gongneng=1全开：横屏+手势滑动快进快退+点击出声
+// @version      3
 // @author       1771245847
 // @match       *://*/*
 // @grant        GM_setValue
@@ -251,7 +251,7 @@
             let direction;
             //优化a标签导致的长按手势中断问题（很多网站的视频列表的预览视频都是由a标签包裹）
             makeTagAQuiet();
-            //禁止长按视频呼出浏览器菜单，为长按倍速做准备（没有视频框架的视频需要）
+            //禁止长按视频呼出浏览器菜单，避免打断滑动手势（没有视频框架的视频需要）
             if (!videoElement.getAttribute("disable_contextmenu")/*只添加一次监听器*/) {
                 videoElement.addEventListener("contextmenu", (e) => {
                     e.preventDefault();
@@ -268,20 +268,6 @@
                     target.setAttribute("disable_contextmenu", true);
                 }
             }
-            let haveControls = videoElement.controls;
-            let longPress = false;
-            //长按倍速定时器
-            let rateTimer = setTimeout(() => {
-                videoElement.playbackRate = 4;
-                videoElement.controls = false;
-                //禁止再快进快退
-                target.removeEventListener("touchmove", touchmoveHandler);
-                //显示notice
-                notice.innerText = "x4";
-                notice.style.display = "block";
-                longPress = true;
-                rateTimer = null;
-            }, 800);
             //有些网站预览视频位置实际在屏幕之外，需要加上平移的数值
             let screenWidth = screen.width;
             let componentMoveLeft = componentContainer.offsetLeft;
@@ -353,11 +339,6 @@
             }
 
             function touchmoveHandler(moveEvent) {
-                //触摸屏幕后，0.8s内如果有移动，清除长按定时事件
-                if (rateTimer) {
-                    clearTimeout(rateTimer);
-                    rateTimer = null;
-                }
                 if (maybeTiktok || sampleVideo || !videoReady) {
                     return;
                 }
@@ -434,7 +415,7 @@
                 //一般有chrome自带视频控件的就是没用框架的视频
                 //需要替换全屏按钮，不然无法显示快进指示器
                 //非长按后手指抬起时才添加全屏按钮
-                if (!longPress && videoElement.controls && !document.fullscreenElement) {
+                if (videoElement.controls && !document.fullscreenElement) {
                     let myFullscreenBtn = document.getElementById("myFullscreenBtn");
                     if (!myFullscreenBtn) {
                         let btn = document.createElement("div");
@@ -464,26 +445,12 @@
                         }
                     }
                 }
-                //滑动长按判断
-                if (endX === startX) {
-                    //长按
-                    //console.log("长按");
-                    if (rateTimer) {
-                        //定时器也许已经执行，此时清除也没关系
-                        clearTimeout(rateTimer);
-                    }
-                    if (longPress) {
-                        //长按快进结束如果原本有控制器，则恢复
-                        videoElement.controls = haveControls;
-                        videoElement.playbackRate = 1;
-                    }
-                } else {
+                //只有手指确实移动过才跳转，原地按住再松手什么都不做
+                if (endX !== startX) {
                     if (timeChange !== 0) {
                         //快进
                         videoElement.currentTime += timeChange;
                     }
-                    //console.log("x轴移动" + (endX - startX));
-                    //console.log("y轴移动" + (endY - startY));
                 }
                 target.removeEventListener("touchmove", touchmoveHandler);
                 if (notice) notice.remove();
