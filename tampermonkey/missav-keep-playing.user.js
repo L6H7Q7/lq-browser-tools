@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Keep Playing When Unfocused (missav)
 // @namespace    local.dsh
-// @version      1.1.1
+// @version      1.1.2
 // @description  失去焦点仍保持播放；拦截 /pop 广告弹窗与跳往非 missav 域名的链接/表单/刷新
 // @author       LQ
 // @match        *://missav.ws/*
@@ -97,11 +97,32 @@
     window.addEventListener(t, swallow, false);
   });
 
-  // 4) 兜底续播：仅在用户主动开始播放、且未手动暂停时生效
+  // 4) 兜底续播：只针对主播放器，忽略页面上的广告/预览视频
+  //    仅当用户在主动开始播放、且未手动暂停时生效
   var userWantsPlay = false;      // 用户已点过播放/开始，且没有手动暂停
   var lastGestureAt = 0;          // 最近一次用户手势时间
   var selfPlayVideo = null;       // 脚本兜底调用 play() 的目标
   var selfPlayAt = 0;             // 脚本兜底调用 play() 的时间
+
+  // 主播放器：站点用的是 video.player，挂在 window.player 上
+  function isMainVideo(v) {
+    if (!v || v.tagName !== 'VIDEO') return false;
+    if (v.classList && v.classList.contains('player')) return true;
+    try {
+      if (window.player && window.player.media === v) return true;
+    } catch (e) {}
+    return false;
+  }
+  function getMainVideo() {
+    var v = null;
+    try {
+      if (window.player && window.player.media && window.player.media.tagName === 'VIDEO') {
+        v = window.player.media;
+      }
+    } catch (e) {}
+    if (!v) v = document.querySelector('video.player');
+    return v;
+  }
 
   function markGesture() {
     lastGestureAt = Date.now();
@@ -110,10 +131,10 @@
     window.addEventListener(t, markGesture, true);
   });
 
-  // 非脚本触发的 play 事件 = 用户主动开始播放（点播放键、按空格等）
+  // 主视频非脚本触发的 play 事件 = 用户主动开始播放（点播放键、按空格等）
   document.addEventListener('play', function (e) {
     var v = e.target;
-    if (!v || v.tagName !== 'VIDEO') return;
+    if (!isMainVideo(v)) return;
     if (v === selfPlayVideo && Date.now() - selfPlayAt < 1000) return;
     userWantsPlay = true;
   }, true);
@@ -129,19 +150,16 @@
 
   function resumeAll() {
     if (!userWantsPlay || !shouldPlay()) return;
-    var vids = document.querySelectorAll('video');
-    for (var i = 0; i < vids.length; i++) {
-      var v = vids[i];
-      if (v.paused && !v.ended && v.readyState > 0) {
-        tryPlay(v);
-      }
+    var v = getMainVideo();
+    if (v && v.paused && !v.ended && v.readyState > 0) {
+      tryPlay(v);
     }
   }
 
   // pause 事件不冒泡，但在捕获阶段能拿到
   document.addEventListener('pause', function (e) {
     var v = e.target;
-    if (!v || v.tagName !== 'VIDEO' || v.ended) return;
+    if (!isMainVideo(v) || v.ended) return;
     // 窗口有焦点，或刚刚发生过用户手势：这是手动暂停，撤销续播许可
     var manualPause = realHasFocus() || (Date.now() - lastGestureAt < 600);
     if (manualPause) {
