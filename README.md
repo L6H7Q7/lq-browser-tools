@@ -22,6 +22,7 @@
 | 📥 [安卓网页强制横屏](https://raw.githubusercontent.com/L6H7Q7/lq-browser-tools/main/tampermonkey/android-force-landscape.user.js) | 让安卓手机上不支持横屏的网页强制横屏全屏播放 |
 | 📥 [YouTube 评论翻译（油猴移植版）](https://raw.githubusercontent.com/L6H7Q7/lq-browser-tools/main/tampermonkey/youtube-comment-translator.user.js) | 把 ① 的功能搬进油猴，**手机上也能用** |
 | 📥 [YouTube 视频去广告](https://raw.githubusercontent.com/L6H7Q7/lq-browser-tools/main/tampermonkey/youtube-adblock.user.js) | 清掉片头贴片和中途插播广告，只管视频广告，不动页面其它内容 |
+| 📥 [missav 失焦续播 + 禁止外跳](https://raw.githubusercontent.com/L6H7Q7/lq-browser-tools/main/tampermonkey/missav-keep-playing.user.js) | 切标签页/窗口失焦仍保持播放；拦掉首次点播放时的 `/pop` 广告弹窗和非 missav 外链跳转 |
 
 ---
 
@@ -76,6 +77,12 @@ QQ 邮箱网页版自动登录，自动点击「允许」和头像。
 **youtube-adblock.user.js**
 清掉 YouTube 的片头贴片和中途插播广告。做法是直接把广告信息从播放器数据里删掉：页面自带的那份、以及每次切视频请求 `/youtubei/v1/player` 返回的那份；万一广告还是播起来了，就把播放进度拖到结尾让它立刻结束。**只管视频广告**，不动页面上的推荐位、横幅和其它内容。桌面和手机移动版页面都能用。
 
+**missav-keep-playing.user.js**
+两个功能二合一：
+
+1. **失焦续播**：切标签页或窗口失焦时仍继续播放。做法是让页面始终认为「可见 + 有焦点」，截停 `visibilitychange` / `blur` 等暂停逻辑，并在真实失焦状态下发现视频被暂停就续播（手动暂停不受影响）。
+2. **禁止外跳**：覆盖 `window.open` 拦掉站内 `/pop?url=…` 广告弹窗（首次点播放按钮或按空格会触发）和外部窗口；点击非白名单外链、外部表单提交、外部 `meta refresh` 也一起拦截。白名单为 `missav.ws / .ai / .com / .live / .org` 及其子域。
+
 **youtube-comment-translator.user.js**
 
 把 ① 那个 YouTube 评论翻译扩展（去重修复版）整个搬进了油猴脚本，主要给**手机**用：
@@ -113,3 +120,4 @@ QQ 邮箱网页版自动登录，自动点击「允许」和头像。
 - 2026-11-14：创建本仓库，合并原 `youtube-comment-translate-fixed` 与 `Ai.Codex-Tampermonkey` 两个仓库
 - 2026-11-26：新增 YouTube 评论翻译的油猴移植版（手机可用）
 - 2026-11-28：新增 YouTube 视频去广告油猴脚本（把 Blazing Adblock 扩展的能力搬进油猴）；同日移除 llama-ui 两个本地工具脚本
+- 2026-12-15：新增 missav 油猴脚本（失焦续播 + 拦截 `/pop` 广告弹窗与非 missav 外跳）
